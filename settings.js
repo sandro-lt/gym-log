@@ -23,9 +23,17 @@ function viewSettings() {
       <button data-action="settings-page" data-page="exercises">${ICON_DUMBBELL}<span>Exercises</span>
         <small>${exerciseCatalogue().length}</small><span class="chev">${ICON.right}</span></button>
     </div>
+    <h2 class="section">Rest timer</h2>
+    <div class="seg">${[[true, 'On'], [false, 'Off']].map(([on, label]) => `<button class="${restTimerOn === on ? 'on' : ''}" data-action="rest-timer" data-on="${on ? 1 : 0}">${label}</button>`).join('')}</div>
+    ${restTimerOn ? `
+    <p class="hint">Starts when you tick off a set.</p>
     <h2 class="section">Rest timer sound</h2>
     <div class="seg three">${SOUND_MODES.map(([id, label]) => `<button class="${soundMode === id ? 'on' : ''}" data-action="sound-mode" data-mode="${id}">${label}</button>`).join('')}</div>
-    <p class="hint">${soundMode === 'loud' ? 'Plays with the silent switch on – but pauses your music.' : soundMode === 'normal' ? 'Plays over your music, but not when the iPhone is on silent.' : 'No sound – the timer only lights up.'} Tap to test.</p>
+    <p class="hint">${soundMode === 'loud' ? 'Plays with the silent switch on – but pauses your music.' : soundMode === 'normal' ? 'Plays over your music, but not when the iPhone is on silent.' : 'No sound – the timer only lights up.'} Tap to test.</p>`
+    : '<p class="hint">No timer after a set. The rest times of your exercises are kept for when you switch it back on.</p>'}
+    <h2 class="section">Sets per muscle</h2>
+    <div class="seg">${[[true, 'Primary + secondary'], [false, 'Primary only']].map(([on, label]) => `<button class="${musSecondary === on ? 'on' : ''}" data-action="mus-count" data-on="${on ? 1 : 0}">${label}</button>`).join('')}</div>
+    <p class="hint">${musSecondary ? 'Heat map in Charts: the primary muscle counts 1 set, each secondary muscle ½.' : 'Heat map in Charts: only the primary muscle of an exercise counts.'}</p>
     <h2 class="section">Account &amp; sync</h2>
     <div class="card data">
       ${accountHtml()}
@@ -278,6 +286,7 @@ document.addEventListener('click', (e) => {
     case 'ex-new': openEditor(null, { name: ui.exQuery }); break;
     case 'auth-back': Object.assign(ui.auth, { step: 'email', error: '' }); render(); break;
     case 'sync-now': Sync.run(); break;
+    case 'mus-count': setMusSecondary(el.dataset.on === '1'); render(); break; // charts.js
     case 'lang-set': if (el.dataset.lang !== I18n.lang) I18n.set(el.dataset.lang); break;
     case 'wipe-all': wipeAllData(); break;
     case 'sign-out':

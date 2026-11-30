@@ -145,7 +145,13 @@ const I18n = (() => {
     ' – from the set with the highest estimate in each workout': ' – aus dem Satz mit der höchsten Schätzung je Workout',
 
     // --- settings ---
-    'Rest timer sound': 'Ton des Pausen-Timers', 'Normal': 'Normal', 'Even when silent': 'Auch lautlos',
+    'Rest timer sound': 'Ton des Pausen-Timers', 'Rest timer': 'Pausen-Timer', 'On': 'An',
+    'Starts when you tick off a set.': 'Startet, wenn du einen Satz abhakst.',
+    'No timer after a set. The rest times of your exercises are kept for when you switch it back on.': 'Kein Timer nach einem Satz. Die Pausenzeiten deiner Übungen bleiben erhalten, falls du ihn wieder einschaltest.',
+    'Primary + secondary': 'Primär + sekundär', 'Primary only': 'Nur primär',
+    'Heat map in Charts: the primary muscle counts 1 set, each secondary muscle ½.': 'Heatmap in der Statistik: Der Primärmuskel zählt 1 Satz, jeder Sekundärmuskel ½.',
+    'Heat map in Charts: only the primary muscle of an exercise counts.': 'Heatmap in der Statistik: Nur der Primärmuskel einer Übung zählt.',
+    'Only the primary muscle counts (change in Settings). Deloads are not counted.': 'Nur der Primärmuskel zählt (änderbar in den Einstellungen). Deloads zählen nicht.', 'Normal': 'Normal', 'Even when silent': 'Auch lautlos',
     'Plays with the silent switch on – but pauses your music.': 'Spielt auch im Lautlos-Modus – pausiert aber deine Musik.',
     'Plays over your music, but not when the iPhone is on silent.': 'Spielt über deine Musik, aber nicht, wenn das iPhone lautlos ist.',
     'No sound – the timer only lights up.': 'Kein Ton – der Timer leuchtet nur auf.', 'Tap to test.': 'Tippen zum Testen.',

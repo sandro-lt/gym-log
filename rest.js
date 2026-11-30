@@ -17,6 +17,9 @@ const saveRest = () => (rest ? localStorage.setItem('gymlog.rest', JSON.stringif
 const SOUND_MODES = [['off', 'Off'], ['normal', 'Normal'], ['loud', 'Even when silent']];
 let soundMode = localStorage.getItem('gymlog.sound') || 'normal';
 function setSoundMode(m) { soundMode = m; localStorage.setItem('gymlog.sound', m); }
+/** The rest timer can be switched off in Settings (per device). */
+let restTimerOn = localStorage.getItem('gymlog.restTimer') !== 'off';
+function setRestTimer(on) { restTimerOn = on; localStorage.setItem('gymlog.restTimer', on ? 'on' : 'off'); if (!on) stopRest(); }
 let audio = null;
 function unlockAudio() {
   if (soundMode === 'off') return;
@@ -45,6 +48,7 @@ async function beep() {
 }
 
 function startRest(s) {
+  if (!restTimerOn) return;
   const we = data.workoutExercises.get(s.workoutExerciseId);
   const ex = data.exercises.get(we.exerciseId);
   unlockAudio();
@@ -108,6 +112,7 @@ document.addEventListener('click', (e) => {
   if (!el) return;
   if (el.dataset.action === 'rest-adj') adjustRest(Number(el.dataset.d));
   if (el.dataset.action === 'rest-skip') stopRest();
+  if (el.dataset.action === 'rest-timer') { setRestTimer(el.dataset.on === '1'); render(); }
   if (el.dataset.action === 'sound-mode') { setSoundMode(el.dataset.mode); render(); if (soundMode !== 'off') { unlockAudio(); beep(); } }
   // the workout ends -> no more rest
   if (el.dataset.action === 'finish' || el.dataset.action === 'discard') setTimeout(() => { if (!activeWorkout()) stopRest(); });

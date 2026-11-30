@@ -164,7 +164,11 @@ const MUS_LEVELS = [[17.5, 'h4', '18+'], [8, 'h3', '8–17'], [3, 'h2', '3–7']
 const musLevel = (n) => MUS_LEVELS.find(([min]) => n >= min)?.[1];
 const fmtSets = (n) => String(Math.round(n * 10) / 10);
 
-/** Done sets per muscle group in the week starting at monday (primary = 1, secondary = ½; no deloads). */
+/** Count secondary muscles too (½ set each)? Setting per device, see Settings. */
+let musSecondary = localStorage.getItem('gymlog.musCount') !== 'primary';
+function setMusSecondary(on) { musSecondary = on; localStorage.setItem('gymlog.musCount', on ? 'both' : 'primary'); }
+
+/** Done sets per muscle group in the week starting at monday (primary = 1, secondary = ½ or not at all; no deloads). */
 function muscleSets(monday) {
   const to = monday + 7 * 864e5, sets = {};
   for (const w of countedWorkouts()) {
@@ -176,7 +180,7 @@ function muscleSets(monday) {
       const n = setsOf(we.id).filter((s) => s.done).length;
       if (!n) continue;
       sets[ex.primaryMuscle] = (sets[ex.primaryMuscle] || 0) + n;
-      for (const m of ex.secondaryMuscles || []) if (m !== ex.primaryMuscle) sets[m] = (sets[m] || 0) + n / 2;
+      if (musSecondary) for (const m of ex.secondaryMuscles || []) if (m !== ex.primaryMuscle) sets[m] = (sets[m] || 0) + n / 2;
     }
   }
   return sets;
@@ -208,7 +212,7 @@ function muscleMapCard() {
           <li><span>${MUSCLES[m]}</span><span class="mus-bar"><i class="${musLevel(n) || 'h1'}" style="width:${Math.max(3, (n / max) * 100)}%"></i></span><b>${fmtSets(n)}</b></li>`).join('')}
         </ul>
         ${untrained.length ? `<p class="mus-none">Not trained: ${untrained.map((m) => MUSCLES[m]).join(', ')}</p>` : ''}
-        <p class="mus-none">Primary muscle counts 1 set, secondary muscles ½. Deloads are not counted.</p>`
+        <p class="mus-none">${musSecondary ? 'Primary muscle counts 1 set, secondary muscles ½.' : 'Only the primary muscle counts (change in Settings).'} Deloads are not counted.</p>`
       : `<p class="empty">No sets logged ${ui.musWeek ? 'in this week' : 'this week yet'}.</p>`}
     </article>`;
 }

@@ -1,6 +1,6 @@
 // Offline-Cache. Bei jedem Update die Versionsnummer erhöhen,
 // damit Handys die neuen Dateien laden.
-const CACHE = 'gymlog-v1.22.1';
+const CACHE = 'gymlog-v1.23.0';
 const FILES = [
   './',
   './index.html',
