@@ -85,8 +85,7 @@ const BODY = (() => {
     <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa83a"/><stop offset="1" stop-color="#5d6e22"/></linearGradient>
     <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f6b3c"/><stop offset="1" stop-color="#454e2c"/></linearGradient>
     <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93ad38"/><stop offset="1" stop-color="#627520"/></linearGradient>
-    <radialGradient id="h4" cx=".3" cy=".25" r=".95"><stop offset="0" stop-color="#ffd59a"/><stop offset=".45" stop-color="#ff9f2e"/><stop offset="1" stop-color="#b8620a"/></radialGradient>
-    <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>`;
+    <radialGradient id="h4" cx=".3" cy=".25" r=".95"><stop offset="0" stop-color="#ffd59a"/><stop offset=".45" stop-color="#ff9f2e"/><stop offset="1" stop-color="#b8620a"/></radialGradient>`;
   const fid = (a) => `f${a}`;
   const fibreDefs = (angles) => [...angles].map((a) => `
     <pattern id="${fid(a)}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})">
@@ -109,7 +108,10 @@ const BODY = (() => {
       if (look?.fibre) { angles.add(angle); base += both(d, `fill="url(#${fid(angle)})"`); }
       if (look?.glow) glow[look.glow] = (glow[look.glow] || '') + both(d, '');
     }
-    const glows = Object.entries(glow).map(([c, g]) => `<g fill="${c}" opacity=".5" filter="url(#gl)">${g}</g>`).join('');
+    // glow = wide soft strokes behind the muscle, no SVG filter: iOS Safari sometimes paints
+    // blur filters in <img> SVGs black when many images are on screen
+    const glows = Object.entries(glow).map(([c, g]) => [[22, 0.1], [14, 0.14], [7, 0.2]]
+      .map(([w, o]) => `<g fill="none" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}" stroke-linejoin="round">${g}</g>`).join('')).join('');
     return { defs: fibreDefs(angles), body: glows + base };
   }
 
