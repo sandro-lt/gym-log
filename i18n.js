@@ -145,7 +145,7 @@ const I18n = (() => {
     ' – from the set with the highest estimate in each workout': ' – aus dem Satz mit der höchsten Schätzung je Workout',
 
     // --- settings ---
-    'Rest timer sound': 'Ton des Pausen-Timers', 'Rest timer': 'Pausen-Timer', 'On': 'An',
+    'Rest timer sound': 'Ton des Pausen-Timers', 'Rest timer': 'Pausen-Timer', 'Repeat this workout': 'Workout wiederholen', 'No exercises to repeat': 'Keine Übungen zum Wiederholen', 'On': 'An',
     'Starts when you tick off a set.': 'Startet, wenn du einen Satz abhakst.',
     'No timer after a set. The rest times of your exercises are kept for when you switch it back on.': 'Kein Timer nach einem Satz. Die Pausenzeiten deiner Übungen bleiben erhalten, falls du ihn wieder einschaltest.',
     'Primary + secondary': 'Primär + sekundär', 'Primary only': 'Nur primär',
@@ -199,6 +199,7 @@ const I18n = (() => {
     [/^(.+) saved$/, (m, t) => `${t(m[1])} gespeichert`],
     [/^(.+) deleted$/, (m, t) => `${t(m[1])} gelöscht`],
     [/^(.+) skipped$/, (m, t) => `${t(m[1])} übersprungen`],
+    [/^(.+) started$/, (m, t) => `${t(m[1])} gestartet`],
     [/^“(.+)” already exists$/, (m, t) => `„${t(m[1])}“ gibt es schon`],
     [/^(\d+) entr(?:y|ies) imported$/, (m) => `${m[1]} ${word('entry', +m[1])} importiert`],
     [/^Increment: (.+) kg$/, (m) => `Schritt: ${m[1]} kg`],

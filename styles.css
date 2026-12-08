@@ -72,6 +72,7 @@ h3 { margin: 0; font-size: 18px; font-weight: 700; }
 .btn.text { background: transparent; color: var(--accent); padding: 0 8px; }
 .btn.danger { color: var(--danger); }
 .btn.wide { width: 100%; margin-top: 12px; }
+.btn.repeat { border-style: solid; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .btn.small { min-height: 36px; padding: 0 14px; font-size: 14px; border-radius: 10px; }
 .icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); }
 .icon:active { background: var(--surface-2); }

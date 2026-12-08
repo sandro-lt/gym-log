@@ -1,5 +1,5 @@
 /* Gym Log */
-const APP_VERSION = '1.23.1';
+const APP_VERSION = '1.24';
 
 // ---------- In-memory data (tiny data set, so everything is loaded) ----------
 const data = Object.fromEntries(DB.STORES.map((s) => [s, new Map()]));
@@ -154,6 +154,7 @@ const ICON = {
   camera: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   check: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   more: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  repeat: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>',
   left: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   right: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
 };
@@ -215,7 +216,8 @@ function viewStart() {
     </section>
     ${last ? `
       <h2 class="section">Last workout</h2>
-      ${workoutCard(last)}` : `
+      ${workoutCard(last)}
+      <button class="btn ghost wide repeat" data-action="repeat-workout" data-id="${last.id}">${ICON.repeat}Repeat this workout</button>` : `
       <p class="empty">No workouts logged yet. Start your first one – you can create exercises along the way.</p>`}
   `;
 }
@@ -473,6 +475,7 @@ function renderDetail() {
         </ol>
       </article>`;
     }).join('')}
+    ${entriesOf(w.id).length ? `<button class="btn ghost wide repeat" data-action="repeat-workout" data-id="${w.id}">${ICON.repeat}Repeat this workout</button>` : ''}
     <button class="btn text danger wide" data-action="detail-delete">Delete workout</button>
   `;
 }
@@ -926,6 +929,27 @@ function startWorkout() {
   openSheet(w.id);
 }
 
+/** Start a new workout with the same exercises and number of sets as workout `id`.
+ *  Values stay empty: the grey suggestion shows what was done last time. */
+function repeatWorkout(id) {
+  if (activeWorkout()) { closeDetail(); ui.tab = 'training'; render(); return toast('Finish your current workout first'); }
+  const src = data.workouts.get(id);
+  const entries = entriesOf(id).filter((we) => { const ex = data.exercises.get(we.exerciseId); return ex && !ex.deletedAt; });
+  if (!entries.length) return toast('No exercises to repeat');
+  const pw = src.planWorkoutId && data.planWorkouts.get(src.planWorkoutId);
+  const w = save('workouts', { id: uuid(), name: src.name || null, planWorkoutId: pw && !pw.deletedAt ? pw.id : null, startedAt: new Date().toISOString(), endedAt: null });
+  entries.forEach((e, i) => {
+    const we = save('workoutExercises', { id: uuid(), workoutId: w.id, exerciseId: e.exerciseId, position: i, note: null });
+    const n = Math.max(1, setsOf(e.id).filter((s) => s.done).length);
+    for (let k = 0; k < n; k++) save('sets', { id: uuid(), workoutExerciseId: we.id, position: k, weight: null, reps: null, durationSec: null, done: false });
+  });
+  if (ui.detail) closeDetail();
+  ui.tab = 'training';
+  render();
+  scrollToTop();
+  toast(`${workoutTitle(w)} started`);
+}
+
 function addExerciseToWorkout(exerciseId) {
   if (ui.sheetPlanWorkout) return addExerciseToPlanWorkout(exerciseId); // plans.js
   const w = data.workouts.get(ui.sheetWorkout) || activeWorkout();
@@ -1049,6 +1073,7 @@ document.addEventListener('click', (e) => {
   if (el.dataset.action.startsWith('picker') && !ui.picker) return; // stray tap after closing
   switch (el.dataset.action) {
     case 'start': startWorkout(); break;
+    case 'repeat-workout': repeatWorkout(el.dataset.id); break;
     case 'finish': finishWorkout(); break;
     case 'discard': discardWorkout(); break;
     case 'open-sheet': openSheet(el.dataset.wid); break;
